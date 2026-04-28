@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatLab | Sora SPA</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="chat-wrapper container-fluid">
+        <section class="chat-card">
+            <header class="chat-header">
+                <div class="avatar"></div>
+                <div>
+                    <h1>ChatLab</h1>
+                    <p class="mb-0">Sora SPA</p>
+                </div>
+            </header>
+
+            <div id="chat-box" class="chat-box" aria-live="polite"></div>
+
+            <form id="chat-form" class="chat-form">
+                <input
+                    id="user-input"
+                    type="text"
+                    name="message"
+                    placeholder="Escribe tu mensaje..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="btn btn-send">Enviar</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const chatBox = document.getElementById("chat-box");
+        const chatForm = document.getElementById("chat-form");
+        const userInput = document.getElementById("user-input");
+
+        function addMessage(text, sender) {
+            const message = document.createElement("div");
+            message.classList.add("message", sender);
+            message.textContent = text;
+            chatBox.appendChild(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage(text) {
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+
+                const data = await response.json();
+                addMessage(data.reply, "bot");
+            } catch (error) {
+                addMessage("Error de conexion con el servidor.", "bot");
+            }
+        }
+
+        chatForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const text = userInput.value.trim();
+
+            if (!text) {
+                return;
+            }
+
+            addMessage(text, "user");
+            userInput.value = "";
+            await sendMessage(text);
+            userInput.focus();
+        });
+
+        addMessage(
+            "Hola, soy el asistente de Sora SPA. Escribe 'menú' para ver opciones.",
+            "bot"
+        );
+    </script>
+</body>
+</html>
