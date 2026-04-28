@@ -21,24 +21,36 @@ MENU = (
     "Escribe el número de tu opción."
 )
 
+
 @app.route("/")
 def home():
     return render_template("index.html")
 
+
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
-    mensaje = data.get("mensaje", "").strip().lower()
+    data = request.get_json(silent=True) or {}
+
+    # Compatible con frontend que envía "message" o "mensaje"
+    mensaje = data.get("message") or data.get("mensaje") or ""
+    mensaje = mensaje.strip().lower()
 
     palabras_menu = ["hola", "inicio", "menu", "menú", "ayuda", "start", "hi"]
-    if mensaje in palabras_menu or mensaje == "":
-        return jsonify({"respuesta": MENU})
 
-    respuesta = RESPUESTAS.get(
-        mensaje,
-        "No entendí tu mensaje 😅\nEscribe *menú* para ver las opciones disponibles."
-    )
-    return jsonify({"respuesta": respuesta})
+    if mensaje in palabras_menu or mensaje == "":
+        respuesta = MENU
+    else:
+        respuesta = RESPUESTAS.get(
+            mensaje,
+            "No entendí tu mensaje 😅\nEscribe 'menú' para ver las opciones disponibles."
+        )
+
+    # Compatible con frontend que espera "reply" o "respuesta"
+    return jsonify({
+        "reply": respuesta,
+        "respuesta": respuesta
+    })
+
 
 if __name__ == "__main__":
     app.run(debug=True)
